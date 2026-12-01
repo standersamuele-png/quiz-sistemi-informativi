@@ -11,8 +11,9 @@
 <meta property="og:url" content="https://standersamuele-png.github.io/quiz-sistemi-informativi/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quiz SI"><meta name="theme-color" content="#9B0014">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quiz S.I."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#9B0014">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -176,9 +177,15 @@ function render(){clearInterval(timerId);if(ro){ro.disconnect();ro=null}
 
 function spark(gs){if(gs.length<2)return'';const w=240,h=60,x=i=>i/(gs.length-1)*w,y=g=>h-g/30*h;
  return`<svg viewBox="0 -4 ${w} ${h+8}" style="width:100%;height:64px" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(18)}" y2="${y(18)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--red)" stroke-width="2" points="${gs.map((g,i)=>x(i)+','+y(g)).join(' ')}"/></svg>`}
+let instEvt=null;const IK='si-inst-off';
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instCard(){let off=false;try{off=localStorage.getItem(IK)==='1'}catch(e){}if(off||isStand())return'';
+ if(instEvt)return`<div class="card row" style="margin-top:16px;justify-content:space-between"><span><b>Installa Quiz S.I.</b><br><span class="sm mut">Aprilo come un'app, con la sua icona.</span></span><span class="row"><button class="btn pri" data-act="install">Installa</button><button class="btn" data-act="instoff" aria-label="Chiudi">Chiudi</button></span></div>`;
+ if(isIOS)return`<div class="card" style="margin-top:16px"><b>Aggiungilo alla schermata Home</b><p class="sm mut" style="margin:4px 0 10px">In Safari tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b>. Si aprirà a schermo intero, come un'app.</p><button class="btn" data-act="instoff" style="min-height:40px">Ho capito</button></div>`;return''}
 function vHome(){const A=S.attempts,last=A[A.length-1],gs=A.slice(-12).map(a=>a.grade),rp=reviewPool().length,wk=weak().slice(0,3);
  const avg=A.length?A.slice(-5).reduce((s,a)=>s+a.grade,0)/Math.min(5,A.length):0;
- return `<h1>Pronto per la seconda prova?</h1><p class="mut">${BANK.length} domande sui capitoli 11–15. Correzioni e voto alla fine di ogni quiz.</p>
+ return `<h1>Pronto per la seconda prova?</h1><p class="mut">${BANK.length} domande sui capitoli 11–15. Correzioni e voto alla fine di ogni quiz.</p>${instCard()}
  ${Q?`<div class="card" style="border-color:var(--red);margin:16px 0"><b>Hai un quiz in corso</b><p class="mut sm" style="margin:4px 0 12px">${esc(Q.label)} · ${Object.keys(Q.ans).length} risposte su ${Q.items.length}</p><div class="row"><button class="btn pri" data-act="resume">Riprendi</button><button class="btn" data-act="discard">Abbandona</button></div></div>`:''}
  <div class="card hero" style="margin-top:16px">${last?`<div><div class="big">${last.grade}<small>/30</small></div><span class="tag ${last.grade>=18?'t-ok':'t-bad'}">${last.grade>=18?'Superata':'Non superata'}</span></div>
  <div><div class="sm mut">Ultimo quiz · ${esc(fdate(last.date))}</div><div style="font:600 17px var(--serif);margin:2px 0 6px">${esc(last.label)}</div><div class="sm">Media ultimi ${Math.min(5,A.length)}: <b>${fmt(avg,1)}</b> · quiz svolti: <b>${A.length}</b></div>${spark(gs)}</div>`
@@ -256,6 +263,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if
 document.querySelector('header').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b,e)});
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||(b.classList.contains('dlg')&&e.target.closest('[data-stop]')))return;act(b,e)});
 function act(b,e){const k=b.dataset.act,v=b.dataset.v;
+ if(k==='install'&&instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;render()});return}
+ if(k==='instoff'){try{localStorage.setItem(IK,'1')}catch(e){}return render()}
  if(k==='home')return go('home');if(k==='stats')return go('stats');if(k==='setup')return go('setup');
  if(k==='exam'){if(Q)return go('quiz');return start('exam',examPick(),'Simulazione d\'esame',25*60)}
  if(k==='review'){const p=reviewPool();return start('review',shuffle(p.slice(0,20)),'Ripasso errori',0)}
@@ -291,6 +300,9 @@ app.addEventListener('input',e=>{if(!Q||e.target.id!=='tx')return;const id=Q.ite
  document.querySelectorAll('.qn')[Q.i]?.classList.toggle('on',!!v.trim());const bar=$('.bar i');if(bar)bar.style.width=Object.keys(Q.ans).length/Q.items.length*100+'%'});
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'&&Q.i<Q.items.length-1){Q.i++;render()}if(e.key==='ArrowLeft'&&Q.i>0){Q.i--;render()}});
 
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(view==='home')render()});
+window.addEventListener('appinstalled',()=>{instEvt=null;render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadLocal();
 {const b=JSON.parse(document.getElementById('bank').textContent);BANK=b;for(const q of b)BY[q.id]=q;S.attempts=S.attempts.filter(a=>a.r.every(x=>BY[x[0]]));if(Q&&!Q.items.every(it=>BY[it.qid]))Q=null;render()}
 }

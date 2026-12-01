@@ -1,0 +1,17 @@
+{
+  "name": "Quiz Sistemi Informativi",
+  "short_name": "Quiz S.I.",
+  "description": "Quiz di ripasso di Sistemi Informativi, capitoli 11–15, con simulazione d'esame e statistiche.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF8F3",
+  "theme_color": "#9B0014",
+  "icons": [
+    {"src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
