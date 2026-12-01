@@ -172,7 +172,7 @@ function go(v,a){view=v;arg=a;window.scrollTo(0,0);render()}
 function foot(){const f=$('#sync');if(f)f.textContent=syncMsg}
 function render(){clearInterval(timerId);if(ro){ro.disconnect();ro=null}
  $('#nH').setAttribute('aria-current',view==='home');$('#nS').setAttribute('aria-current',view==='stats');
- app.innerHTML=({home:vHome,setup:vSetup,quiz:vQuiz,result:vResult,stats:vStats}[view]||vHome)()+(view==='quiz'?'':`<p class="sync" id="sync">${esc(syncMsg)}</p>`);
+ app.innerHTML=({welcome:vWelcome,home:vHome,setup:vSetup,quiz:vQuiz,result:vResult,stats:vStats}[view]||vHome)()+(view==='quiz'?'':`<p class="sync" id="sync">${esc(syncMsg)}</p>`);
  if(view==='quiz')tick();if(view==='stats')chart()}
 
 function spark(gs){if(gs.length<2)return'';const w=240,h=60,x=i=>i/(gs.length-1)*w,y=g=>h-g/30*h;
@@ -183,6 +183,17 @@ const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.st
 function instCard(){let off=false;try{off=localStorage.getItem(IK)==='1'}catch(e){}if(off||isStand())return'';
  if(instEvt)return`<div class="card row" style="margin-top:16px;justify-content:space-between"><span><b>Installa Quiz S.I.</b><br><span class="sm mut">Aprilo come un'app, con la sua icona.</span></span><span class="row"><button class="btn pri" data-act="install">Installa</button><button class="btn" data-act="instoff" aria-label="Chiudi">Chiudi</button></span></div>`;
  if(isIOS)return`<div class="card" style="margin-top:16px"><b>Aggiungilo alla schermata Home</b><p class="sm mut" style="margin:4px 0 10px">In Safari tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b>. Si aprirà a schermo intero, come un'app.</p><button class="btn" data-act="instoff" style="min-height:40px">Ho capito</button></div>`;return''}
+function vWelcome(){return `<div style="max-width:560px;margin:0 auto;padding-top:clamp(24px,6vh,64px)">
+ <img src="icona-192.png" alt="" width="72" height="72" style="border-radius:16px;display:block">
+ <h1 style="margin-top:22px">Un quiz per prepararci alla seconda prova</h1>
+ <p style="font:400 19px/1.6 var(--serif)">Ciao! Ho creato questo quiz interattivo per esercitarci in vista della seconda prova intermedia di Sistemi Informativi. Spero sia utile a tutti.</p>
+ <ul class="sm" style="padding-left:18px;line-height:1.8;margin:18px 0 22px">
+ <li>${BANK.length} domande sui capitoli 11–15 della dispensa</li>
+ <li>Simulazione con le regole della prova: 20 domande, 25 minuti, penalità per le risposte errate, voto in trentesimi</li>
+ <li>Correzioni e statistiche per capire su cosa ripassare</li>
+ <li>Le tue risposte restano solo sul tuo dispositivo</li></ul>
+ <p class="sm mut">Se trovi un errore in una domanda, segnalamelo. In bocca al lupo!<br>Samuele</p>
+ <button class="btn pri" data-act="welcome" style="width:100%;margin-top:18px">Inizia</button></div>`}
 function vHome(){const A=S.attempts,last=A[A.length-1],gs=A.slice(-12).map(a=>a.grade),rp=reviewPool().length,wk=weak().slice(0,3);
  const avg=A.length?A.slice(-5).reduce((s,a)=>s+a.grade,0)/Math.min(5,A.length):0;
  return `<h1>Pronto per la seconda prova?</h1><p class="mut">${BANK.length} domande sui capitoli 11–15. Correzioni e voto alla fine di ogni quiz.</p>${instCard()}
@@ -265,6 +276,7 @@ dlg.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||(
 function act(b,e){const k=b.dataset.act,v=b.dataset.v;
  if(k==='install'&&instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;render()});return}
  if(k==='instoff'){try{localStorage.setItem(IK,'1')}catch(e){}return render()}
+ if(k==='welcome'){try{localStorage.setItem('si-welcome','1')}catch(e){}return go('home')}
  if(k==='home')return go('home');if(k==='stats')return go('stats');if(k==='setup')return go('setup');
  if(k==='exam'){if(Q)return go('quiz');return start('exam',examPick(),'Simulazione d\'esame',25*60)}
  if(k==='review'){const p=reviewPool();return start('review',shuffle(p.slice(0,20)),'Ripasso errori',0)}
@@ -304,7 +316,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;i
 window.addEventListener('appinstalled',()=>{instEvt=null;render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadLocal();
-{const b=JSON.parse(document.getElementById('bank').textContent);BANK=b;for(const q of b)BY[q.id]=q;S.attempts=S.attempts.filter(a=>a.r.every(x=>BY[x[0]]));if(Q&&!Q.items.every(it=>BY[it.qid]))Q=null;render()}
+{const b=JSON.parse(document.getElementById('bank').textContent);BANK=b;for(const q of b)BY[q.id]=q;S.attempts=S.attempts.filter(a=>a.r.every(x=>BY[x[0]]));if(Q&&!Q.items.every(it=>BY[it.qid]))Q=null;try{if(!localStorage.getItem('si-welcome')&&!S.attempts.length)view='welcome'}catch(e){}render()}
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "282b517666fd4851b0489020538832a2"}'></script><!-- End Cloudflare Web Analytics -->
